@@ -57,6 +57,7 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 | 2026-11-27 | Codex / `4de36f5` | Upgraded Next.js security patch; production build and TypeScript passed. |
 | 2026-11-29 | Codex / pending | Added customer portrait/landscape selection, orientation-aware image/PDF fallback preview, API validation, and Supabase migration/RPC support. ESLint passed with the existing `<img>` warning; TypeScript passed. User should verify both orientations and that submitted jobs retain the selected orientation; downstream agent print mapping remains next work. |
 | 2026-11-29 | Codex / pending | Replaced paper/color/orientation dropdowns with clickable checked choices and added legacy-RPC fallback so submissions still work before migration `012_orientation.sql` is applied. Focused ESLint and TypeScript passed. User should verify controls and submit; run the orientation migration in Supabase to persist orientation. |
+| 2026-11-29 | Codex / pending | Improved responsive customer print controls with transparent unselected choices and violet selected states, plus mobile spacing/sizing. Focused ESLint and TypeScript passed. User should verify desktop/mobile appearance and apply migration `012_orientation.sql` in Supabase for stored orientation. |
 
 ## Required handoff entry format
 
