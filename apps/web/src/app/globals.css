@@ -44,3 +44,4 @@ code{background:#eee;padding:3px 6px;border-radius:5px}
 .danger-button{background:#dc3d55;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}.danger-button:disabled{opacity:.6;cursor:not-allowed}
 
 .error{display:flex;align-items:center;gap:.65rem;color:#c62828;font-size:1.125rem;font-weight:700}.error-reaction{font-size:4.5rem;line-height:1;display:inline-block}
+@media(max-width:700px){.customer-print-card{padding:21px 14px}.customer-print-card h1{font-size:clamp(32px,10vw,42px);margin-bottom:12px}.customer-print-card .muted{font-size:14px}.customer-print-card .form{gap:14px}.customer-print-card fieldset{padding:8px 9px 9px}.choice-button{min-height:36px;padding:8px 10px;font-size:13px}.customer-print-card button[type=submit]{padding:10px 14px}}
