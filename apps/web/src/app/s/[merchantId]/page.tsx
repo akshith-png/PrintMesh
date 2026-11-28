@@ -15,6 +15,7 @@ export default function MerchantPrintPage() {
   const [colorMode, setColorMode] = useState("BW");
   const [duplex, setDuplex] = useState(false);
   const [paperSize, setPaperSize] = useState("A4");
+  const [orientation, setOrientation] = useState("PORTRAIT");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messageError, setMessageError] = useState(false);
@@ -33,6 +34,7 @@ export default function MerchantPrintPage() {
     form.append("colorMode", colorMode);
     form.append("duplex", String(duplex));
     form.append("paperSize", paperSize);
+    form.append("orientation", orientation);
     try {
       const response = await fetch("/api/jobs", { method: "POST", body: form });
       const data = await response.json();
@@ -56,11 +58,12 @@ export default function MerchantPrintPage() {
         <p className="muted">Upload a PDF, photo, screenshot, or document image. Choose print settings and track it.</p>
         <form onSubmit={submit} className="form">
           <label className="upload">Document or image<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { const selected = e.target.files?.[0] ?? null; setFile(selected); setPreviewUrl(selected ? URL.createObjectURL(selected) : ""); }} /></label>
-          {previewUrl && <div className="pdf-preview"><p className="eyebrow">PREVIEW</p>{file?.type === "application/pdf" ? <div className="pdf-fallback"><strong>PDF ready to print</strong><span>{file.name}</span><small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small></div> : <img className="image-preview" alt="Document preview" src={previewUrl} style={{ filter: colorMode === "BW" ? "grayscale(1)" : "none" }} />}</div>}
+          {previewUrl && <div className="pdf-preview"><p className="eyebrow">PREVIEW</p>{file?.type === "application/pdf" ? <div className="pdf-fallback" style={{ aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}><strong>PDF ready to print</strong><span>{file.name}</span><small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small></div> : <img className="image-preview" alt="Document preview" src={previewUrl} style={{ filter: colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />}</div>}
           <div className="grid">
             <label>Copies<input type="number" min="1" max="100" value={copies} onChange={(e) => setCopies(Number(e.target.value))} /></label>
             <label>Paper<select value={paperSize} onChange={(e) => setPaperSize(e.target.value)}><option value="A4">A4</option><option value="A3">A3</option><option value="LETTER">Letter</option></select></label>
             <label>Color<select value={colorMode} onChange={(e) => setColorMode(e.target.value)}><option value="BW">Black & White</option><option value="COLOR">Color</option></select></label>
+            <label>Orientation<select value={orientation} onChange={(e) => setOrientation(e.target.value)}><option value="PORTRAIT">Portrait</option><option value="LANDSCAPE">Landscape</option></select></label>
           </div>
           <label className="check"><input type="checkbox" checked={duplex} onChange={(e) => setDuplex(e.target.checked)} /> Double-sided</label>
           <button disabled={busy || submitted}>{busy ? "Sending to store..." : submitted ? "Print job accepted" : "Submit print job"}</button>

@@ -14,6 +14,7 @@ const optionsSchema = z.object({
   colorMode: z.enum(["BW", "COLOR"]).default("BW"),
   duplex: z.coerce.boolean().default(false),
   paperSize: z.enum(["A4", "A3", "LETTER"]).default("A4"),
+  orientation: z.enum(["PORTRAIT", "LANDSCAPE"]).default("PORTRAIT"),
 });
 const idempotencyKeySchema = z.string().uuid();
 const demoMerchantId = "00000000-0000-0000-0000-000000000001";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       colorMode: form.get("colorMode") ?? "BW",
       duplex: form.get("duplex") ?? false,
       paperSize: form.get("paperSize") ?? "A4",
+      orientation: form.get("orientation") ?? "PORTRAIT",
     });
 
     const merchantId = String(form.get("merchantId") ?? "").trim();
@@ -126,6 +128,7 @@ export async function POST(request: Request) {
       p_color_mode: options.colorMode,
       p_duplex: options.duplex,
       p_paper_size: options.paperSize,
+      p_orientation: options.orientation,
     });
 
     if (rpcError || !jobId) {

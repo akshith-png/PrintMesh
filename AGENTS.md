@@ -55,6 +55,7 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 | 2026-11-27 | Codex / `c42aaf7` | Added graceful PDF preview fallback; focused ESLint passed with existing `<img>` warning. |
 | 2026-11-27 | Codex / `503041d` | Exposed exact Supabase delete error in owner panel. |
 | 2026-11-27 | Codex / `4de36f5` | Upgraded Next.js security patch; production build and TypeScript passed. |
+| 2026-11-29 | Codex / pending | Added customer portrait/landscape selection, orientation-aware image/PDF fallback preview, API validation, and Supabase migration/RPC support. ESLint passed with the existing `<img>` warning; TypeScript passed. User should verify both orientations and that submitted jobs retain the selected orientation; downstream agent print mapping remains next work. |
 
 ## Required handoff entry format
 
