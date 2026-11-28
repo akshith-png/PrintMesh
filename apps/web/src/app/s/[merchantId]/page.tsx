@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
@@ -22,6 +22,16 @@ export default function MerchantPrintPage() {
   const [errorReaction, setErrorReaction] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (previewUrl) previewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [previewUrl]);
+
+  function selectFile(selected: File | null) {
+    setFile(selected);
+    setPreviewUrl(selected ? URL.createObjectURL(selected) : "");
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -57,8 +67,8 @@ export default function MerchantPrintPage() {
         <h1>Send a document to print</h1>
         <p className="muted">Upload a PDF, photo, screenshot, or document image. Choose print settings and track it.</p>
         <form onSubmit={submit} className="form">
-          <label className="upload">Document or image<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { const selected = e.target.files?.[0] ?? null; setFile(selected); setPreviewUrl(selected ? URL.createObjectURL(selected) : ""); }} /></label>
-          {previewUrl && <div className="pdf-preview"><p className="eyebrow">PREVIEW</p>{file?.type === "application/pdf" ? <div className="pdf-fallback" style={{ aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}><strong>PDF ready to print</strong><span>{file.name}</span><small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small></div> : <img className="image-preview" alt="Document preview" src={previewUrl} style={{ filter: colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />}</div>}
+          <label className="upload" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); selectFile(e.dataTransfer.files?.[0] ?? null); }}>Document or image<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => selectFile(e.target.files?.[0] ?? null)} /><small>Choose a file or drag it here.</small></label>
+          {previewUrl && <div ref={previewRef} className="pdf-preview"><p className="eyebrow">PREVIEW</p>{file?.type === "application/pdf" ? <div className="pdf-fallback" style={{ aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}><strong>PDF ready to print</strong><span>{file.name}</span><small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small></div> : <img className="image-preview" alt="Document preview" src={previewUrl} style={{ filter: colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />}</div>}
           <div className="grid">
             <label>Copies<input type="number" min="1" max="100" value={copies} onChange={(e) => setCopies(Number(e.target.value))} /></label>
             <fieldset><legend>Paper</legend><div className="choice-row">{[["A4","A4"],["A3","A3"],["LETTER","Letter"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={paperSize === value} onClick={() => setPaperSize(value)}>{paperSize === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
