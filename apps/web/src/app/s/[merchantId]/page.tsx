@@ -23,6 +23,7 @@ export default function MerchantPrintPage() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (previewUrl) previewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -67,7 +68,7 @@ export default function MerchantPrintPage() {
         <h1>Send a document to print</h1>
         <p className="muted">Upload a PDF, photo, screenshot, or document image. Choose print settings and track it.</p>
         <form onSubmit={submit} className="form">
-          <label className="upload" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); selectFile(e.dataTransfer.files?.[0] ?? null); }}>Document or image<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => selectFile(e.target.files?.[0] ?? null)} /><small>Choose a file or drag it here.</small></label>
+          <label className="upload" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); selectFile(e.dataTransfer.files?.[0] ?? null); }}>Document or image<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => selectFile(e.target.files?.[0] ?? null)} /><div className="upload-sources"><small>Choose a file or drag it here.</small><button type="button" className="choice-button" onClick={() => cameraInputRef.current?.click()}>Use camera</button><input ref={cameraInputRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => selectFile(e.target.files?.[0] ?? null)} /></div></label>
           {previewUrl && <div ref={previewRef} className="pdf-preview"><p className="eyebrow">PREVIEW</p>{file?.type === "application/pdf" ? <div className="pdf-fallback" style={{ aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}><strong>PDF ready to print</strong><span>{file.name}</span><small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small></div> : <img className="image-preview" alt="Document preview" src={previewUrl} style={{ filter: colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />}</div>}
           <div className="grid">
             <label>Copies<input type="number" min="1" max="100" value={copies} onChange={(e) => setCopies(Number(e.target.value))} /></label>
