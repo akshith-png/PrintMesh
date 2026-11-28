@@ -117,7 +117,7 @@ export async function POST(request: Request) {
       });
     if (uploadError) return NextResponse.json({ error: `Storage upload failed: ${uploadError.message}` }, { status: 502 });
 
-    const { data: jobId, error: rpcError } = await supabase.rpc("create_customer_print_job", {
+    const rpcArgs = {
       p_merchant_id: canonicalMerchantId,
       p_original_filename: file.name,
       p_storage_path: storagePath,
@@ -129,7 +129,14 @@ export async function POST(request: Request) {
       p_duplex: options.duplex,
       p_paper_size: options.paperSize,
       p_orientation: options.orientation,
-    });
+    };
+    let { data: jobId, error: rpcError } = await supabase.rpc("create_customer_print_job", rpcArgs);
+    // Keep submissions working until the orientation migration has been run in Supabase.
+    if (rpcError?.message.includes("Could not find the function public.create_customer_print_job")) {
+      const legacy = { ...rpcArgs };
+      delete (legacy as Partial<typeof rpcArgs>).p_orientation;
+      ({ data: jobId, error: rpcError } = await supabase.rpc("create_customer_print_job", legacy));
+    }
 
     if (rpcError || !jobId) {
       await supabase.storage.from("print-files").remove([storagePath]);
