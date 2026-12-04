@@ -72,6 +72,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `230f899` | `apps/web/src/app/merchant/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 4 (Merchant queue polish) by replacing the jobs table with responsive job cards showing filename, public ID, paper size, copies, color/duplex mode, file size, and tracking link, plus a Station Health banner summarizing online agents and available printers. Focused ESLint (0 errors, 0 warnings) and `tsc --noEmit` passed. User should verify `/merchant` on desktop and mobile; next roadmap item is 5 (Owner operations polish). |
 
+| 2026-12-05 | Antigravity / `b353c2f` | `apps/web/src/app/globals.css`: polished `.choice-button` controls to smooth pill/oval shape (`border-radius: 999px`) with an indigo-to-cyan gradient and soft glow when selected (`aria-pressed="true"`), preserving layout and positions. `tsc --noEmit` passed. User should verify `/s/[merchantId]` button appearance on desktop and mobile; next roadmap item remains 5 (Owner operations polish). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
