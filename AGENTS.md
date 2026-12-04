@@ -84,6 +84,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `3484234` | `apps/web/src/app/manifest.ts`, `apps/web/src/app/icon.svg`, `apps/web/src/app/layout.tsx`, `apps/web/src/components/InstallAppBanner.tsx`, `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/api/jobs/[jobId]/route.ts`, `apps/web/src/app/api/jobs/[jobId]/cancel/route.ts`, `apps/web/src/app/globals.css`: simplified privacy/deletion copy ("deleted automatically" instead of "purged") and implemented roadmap item 8 (PWA/mobile kiosk) with web app manifest, SVG icon, viewport/Apple web-app metadata, `beforeinstallprompt` install banner on `/s/[merchantId]`, `touch-action: manipulation`, safe-area padding, and 44px mobile touch targets. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify plain-language privacy copy, mobile touch targets, and PWA install prompt; next roadmap item is 9 (AI Print Assistant - later, separate service). |
 
+| 2026-12-05 | Antigravity / `be60a52` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/api/jobs/[jobId]/route.ts`: updated upload and tracking privacy copy to "File privacy" ("Your files are private to this print shop, never shared, and automatically deleted after printing or cancellation."). Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify `/s/[merchantId]` and `/track/[jobId]` copy; remaining roadmap item is 9 (AI Print Assistant - later, separate service). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
