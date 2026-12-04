@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
+import { calculateItemPrice, calculateOrderPricing, formatMoney } from "@/lib/pricing";
 
 const errorReactions = ["😒", "🤦‍♂️", "🤦‍♀️", "🤷‍♂️", "🫤"];
 
@@ -191,6 +192,15 @@ export default function MerchantPrintPage() {
     const selected = countSelectedPages(item.pageCount, item.settings.pageMode, item.settings.pageRange);
     return sum + (selected ?? item.pageCount) * item.settings.copies;
   }, 0);
+  const pricing = calculateOrderPricing(
+    queue.map((item) => ({
+      pages: countSelectedPages(item.pageCount, item.settings.pageMode, item.settings.pageRange) ?? item.pageCount,
+      copies: item.settings.copies,
+      colorMode: item.settings.colorMode,
+      paperSize: item.settings.paperSize,
+      duplex: item.settings.duplex,
+    }))
+  );
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -342,7 +352,7 @@ export default function MerchantPrintPage() {
               <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
               {queue.length > 0 && (
                 <div className="print-totals" role="status">
-                  <strong>Total: {queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} to print</strong>
+                  <strong>Total: {queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} · Est. {formatMoney(pricing.total, pricing.currency)}</strong>
                   {activeItem && (
                     <span>
                       {activeItem.file.name}: {activeSelectedPages ?? "invalid"} {activeSelectedPages === 1 ? "page" : "pages"} × {activeSettings.copies} {activeSettings.copies === 1 ? "copy" : "copies"} ({activeSettings.paperSize}, {activeSettings.colorMode === "BW" ? "B&W" : "Color"}, {activeSettings.duplex ? "Double-sided" : "Single-sided"})
@@ -362,9 +372,16 @@ export default function MerchantPrintPage() {
                   const pageLabel = item.settings.pageMode === "ALL"
                     ? `All ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
                     : `Pages ${item.settings.pageRange} (${selectedPages} of ${item.pageCount})`;
+                  const itemPrice = calculateItemPrice({
+                    pages: selectedPages,
+                    copies: item.settings.copies,
+                    colorMode: item.settings.colorMode,
+                    paperSize: item.settings.paperSize,
+                    duplex: item.settings.duplex,
+                  });
                   return (
                     <li key={item.id} className="order-review-item">
-                      <strong>{index + 1}. {item.file.name}</strong>
+                      <strong>{index + 1}. {item.file.name} · {formatMoney(itemPrice, pricing.currency)}</strong>
                       <span>
                         {pageLabel} · {item.settings.copies} {item.settings.copies === 1 ? "copy" : "copies"} · {item.settings.paperSize} · {item.settings.colorMode === "BW" ? "Black & White" : "Color"} · {item.settings.orientation === "LANDSCAPE" ? "Landscape" : "Portrait"} · {item.settings.duplex ? "Double-sided" : "Single-sided"}
                       </span>
@@ -372,6 +389,19 @@ export default function MerchantPrintPage() {
                   );
                 })}
               </ul>
+              <div className="price-breakdown" aria-label="Estimated price breakdown">
+                <div className="price-row"><span>Subtotal</span><span>{formatMoney(pricing.subtotal, pricing.currency)}</span></div>
+                <div className="price-row"><span>Tax ({pricing.taxPercent}% GST)</span><span>{formatMoney(pricing.taxAmount, pricing.currency)}</span></div>
+                <div className="price-row total"><span>Estimated total</span><span>{formatMoney(pricing.total, pricing.currency)}</span></div>
+              </div>
+              <div className="payment-box">
+                <p className="eyebrow">PAYMENT METHOD</p>
+                <div className="choice-row">
+                  <button type="button" className="choice-button" aria-pressed="true">✓ Pay at counter</button>
+                  <button type="button" className="choice-button" disabled>Online payment (Soon)</button>
+                </div>
+                <small>Pay at the store counter when collecting your prints. Online UPI/card checkout is planned for a later release.</small>
+              </div>
               <div className="order-review-actions">
                 <button type="button" className="secondary-button" disabled={busy || submitted} onClick={() => setReviewing(false)}>Edit order</button>
                 <button type="submit" disabled={busy || submitted}>{busy ? (queue.length > 1 ? "Sending files to store..." : "Sending to store...") : submitted ? "Print job accepted" : queue.length > 1 ? `Confirm & submit ${queue.length} jobs` : "Confirm & submit"}</button>
