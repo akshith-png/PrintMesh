@@ -78,6 +78,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `2e358e2` | `apps/web/src/lib/pricing.ts`, `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 6 (Pricing/payments) with configurable env-based pricing (`NEXT_PUBLIC_CURRENCY_SYMBOL`, `NEXT_PUBLIC_PRICE_BW_A4`, `NEXT_PUBLIC_PRICE_COLOR_A4`, `NEXT_PUBLIC_TAX_PERCENT`), live estimated total in the form, subtotal + GST tax breakdown in Order Review, and a Pay at counter placeholder (online payment disabled as coming soon). Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify pricing/tax math and Order Review display; next roadmap item is 7 (Privacy/retention). |
 
+| 2026-12-05 | Antigravity / `ebae35f` | `supabase/migrations/013_merchant_pricing.sql`, `apps/web/src/lib/pricing.ts`, `apps/web/src/app/api/merchant/pricing/route.ts`, `apps/web/src/app/merchant/MerchantPricingForm.tsx`, `apps/web/src/app/merchant/page.tsx`, `apps/web/src/app/s/[merchantId]/page.tsx`: added editable per-merchant pricing (`bwPerPage`, `colorPerPage`, `a3Multiplier`, `taxPercent`) on `/merchant` and live store-specific pricing lookup on `/s/[merchantId]`, with safe fallback to env defaults until `013_merchant_pricing.sql` is applied in Supabase. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User must run `supabase/migrations/013_merchant_pricing.sql` in Supabase SQL Editor and verify editing rates on `/merchant` updates `/s/[merchantId]`; next roadmap item is 7 (Privacy/retention). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
@@ -174,6 +176,8 @@ Required web environment values include Supabase URL/key, `NEXT_PUBLIC_SITE_URL`
 ### Known caveats and safety rules
 
 - `012_orientation.sql` adds `print_jobs.orientation` and the orientation-aware RPC. Until applied in Supabase, `/api/jobs` has a legacy RPC fallback so printing can work, but orientation is not persisted.
+- `013_merchant_pricing.sql` adds `merchants.pricing` (`jsonb`) for per-merchant rates (`bwPerPage`, `colorPerPage`, `a3Multiplier`, `taxPercent`). Until applied in Supabase, `/api/merchant/pricing` and `/s/[merchantId]` fall back to default env rates; saving on `/merchant` prompts to run `013_merchant_pricing.sql`.
+- Beta payment model (user decision): keep **Pay at counter** + **Online payment (Soon)** UI; for beta, shopkeepers collect payment directly after printing, and payment gateway integration is deferred to a post-beta build.
 - Browser PDF preview is intentionally a clear “PDF ready to print” fallback; image previews support B&W filtering. Do not promise browser PDF rendering until a reliable renderer is added.
 - Owner panels may show exact database/server errors for debugging; customer and merchant errors must remain safe and understandable.
 - Do not hard-delete stores with print history. Archive/unarchive is the safe lifecycle behavior; foreign-key errors such as `print_jobs_merchant_id_fkey` are expected protection.
