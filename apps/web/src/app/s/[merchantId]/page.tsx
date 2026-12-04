@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
-import { calculateItemPrice, calculateOrderPricing, formatMoney } from "@/lib/pricing";
+import { calculateItemPrice, calculateOrderPricing, formatMoney, getPricingConfig, normalizePricingConfig, type PricingConfig } from "@/lib/pricing";
 
 const errorReactions = ["😒", "🤦‍♂️", "🤦‍♀️", "🤷‍♂️", "🫤"];
 
@@ -93,6 +93,7 @@ export default function MerchantPrintPage() {
   const [errorReaction, setErrorReaction] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [pricingConfig, setPricingConfig] = useState<PricingConfig>(() => getPricingConfig());
   const previewRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const queueRef = useRef<QueuedFile[]>([]);
@@ -109,6 +110,18 @@ export default function MerchantPrintPage() {
       for (const item of queueRef.current) URL.revokeObjectURL(item.previewUrl);
     };
   }, []);
+
+  useEffect(() => {
+    if (!params.merchantId) return;
+    let active = true;
+    fetch(`/api/merchant/pricing?merchantId=${encodeURIComponent(params.merchantId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.pricing) setPricingConfig(normalizePricingConfig(data.pricing));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [params.merchantId]);
 
   useEffect(() => {
     if (activeItem?.previewUrl) {
@@ -199,7 +212,8 @@ export default function MerchantPrintPage() {
       colorMode: item.settings.colorMode,
       paperSize: item.settings.paperSize,
       duplex: item.settings.duplex,
-    }))
+    })),
+    pricingConfig
   );
 
   async function submit(event: FormEvent) {
@@ -378,7 +392,7 @@ export default function MerchantPrintPage() {
                     colorMode: item.settings.colorMode,
                     paperSize: item.settings.paperSize,
                     duplex: item.settings.duplex,
-                  });
+                  }, pricingConfig);
                   return (
                     <li key={item.id} className="order-review-item">
                       <strong>{index + 1}. {item.file.name} · {formatMoney(itemPrice, pricing.currency)}</strong>

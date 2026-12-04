@@ -7,6 +7,8 @@ import QRCode from "qrcode";
 import { headers } from "next/headers";
 import { MerchantAvailabilityForm } from "./MerchantAvailabilityForm";
 import { MerchantLogoutButton } from "./MerchantLogoutButton";
+import { MerchantPricingForm } from "./MerchantPricingForm";
+import { normalizePricingConfig } from "@/lib/pricing";
 
 type PrintFileMeta = {
   original_filename?: string | null;
@@ -222,6 +224,13 @@ export default async function MerchantDashboardPage() {
               })}
             </div>
           )}
+        </div>
+
+        <div className="card">
+          <p className="eyebrow">STORE PRICING</p>
+          <h2>Rates &amp; tax</h2>
+          <p className="muted">Customers see these rates when reviewing their order. Payment is collected at the counter for beta.</p>
+          <MerchantPricingForm initialPricing={normalizePricingConfig((merchant as { pricing?: unknown } | null)?.pricing)} />
         </div>
 
         <div className="card">
