@@ -127,3 +127,52 @@ The user has authorized implementing non-AI Svindo-style basics before public be
 
 Each item must be implemented as a separate checkpoint, tested, committed, pushed, and added to this roadmap's progress log before starting the next item.
 
+## Complete operating handoff
+
+### Before touching code
+
+1. Read this file completely, then inspect `git status --short`.
+2. Preserve untracked `apps/web/AGENTS.md` and `apps/web/CLAUDE.md` unless the user explicitly asks otherwise.
+3. Work on one checkpoint only. Do not investigate unrelated code or run the entire suite repeatedly.
+4. Make the smallest safe change, run focused ESLint/TypeScript checks, commit, push, and stop for user verification.
+5. Update this file after every completed checkpoint with files, behavior, tests, commit, verification request, and remaining work.
+
+### Route and data map
+
+- `/`: public landing page.
+- `/customer`: public store directory; reads active merchants and renders image proxy URLs.
+- `/s/[merchantId]`: customer upload/settings/submission page. `merchantId` is normally `merchants.public_id`; `/api/jobs` canonicalizes it to the UUID.
+- `/track/[jobId]`: customer tracking page; queued cancellation is handled by `/api/jobs/[jobId]/cancel`.
+- `/merchant/login`, `/merchant`: merchant auth/dashboard, availability, jobs, printers, QR link, password/logout.
+- `/owner/login`, `/owner`, `/admin/stores`, `/admin/stores/[storeId]`: owner authentication and store administration.
+- `/api/jobs`: validates upload/settings, stores print file, calls `create_customer_print_job`, returns tracking ID.
+- `/api/store-images/[...path]`: same-origin proxy for Supabase Storage images.
+- Supabase tables: `merchants`, `merchant_users`, `print_jobs`, `print_files`, `print_job_events`, `printers`, `owner_audit_logs`.
+- Supabase Storage buckets: `store-images` for merchant images and `print-files` for customer documents.
+- Windows agent: claims jobs, selects a registered printer, prints locally, and reports status; real hardware is not required for web-flow verification.
+
+### Environment and deployment
+
+Required web environment values include Supabase URL/key, `NEXT_PUBLIC_SITE_URL`, and `PRINTMESH_OWNER_EMAILS`. Vercel builds `apps/web`; Supabase SQL migrations are not automatically applied by a Git push. When a migration is required, run only its SQL contents in the Supabase SQL Editor and confirm success before relying on the new schema/RPC.
+
+### Known caveats and safety rules
+
+- `012_orientation.sql` adds `print_jobs.orientation` and the orientation-aware RPC. Until applied in Supabase, `/api/jobs` has a legacy RPC fallback so printing can work, but orientation is not persisted.
+- Browser PDF preview is intentionally a clear “PDF ready to print” fallback; image previews support B&W filtering. Do not promise browser PDF rendering until a reliable renderer is added.
+- Owner panels may show exact database/server errors for debugging; customer and merchant errors must remain safe and understandable.
+- Do not hard-delete stores with print history. Archive/unarchive is the safe lifecycle behavior; foreign-key errors such as `print_jobs_merchant_id_fkey` are expected protection.
+- Keep the 24-hour browser auth session window and the 14-second print cancellation window unless the user explicitly changes them.
+- Existing ESLint `<img>` optimization warnings are non-blocking unless behavior is affected.
+
+### Verification still required
+
+The user has deferred these checks and they must remain visible until explicitly confirmed: security-upgrade deployment (`4de36f5`), owner exact-error behavior (`5c71c85`, `a416fd5`), delete/archive flow (`1dc79a9`), availability/printer failure messaging, orientation migration plus stored orientation, camera upload on a phone, auto-scroll/drag-drop, and the final owner → merchant → customer → print → tracking smoke test.
+
+## Reusable prompt for the next AI
+
+> You are working on the PrintMesh repository. Before doing anything, read `AGENTS.md` completely and inspect `git status --short`. Treat it as the authoritative shared handoff. Identify the single current checkpoint and do not start later roadmap work until the user verifies the current one. Preserve unrelated changes and the untracked instruction files. Make the smallest implementation, run focused tests, commit and push only that change, then update `AGENTS.md` with the exact files, cause, fix, tests, commit, verification steps, and remaining work. Never loop on investigation, never rewrite unrelated features, and never remove deferred verification items. For database changes, clearly tell the user which SQL migration must be run manually in Supabase. For owner-only diagnostics, exact server/database errors are allowed; keep public customer/merchant errors safe. Stop after the checkpoint and report the result.
+
+## Documentation checkpoint
+
+This handoff was consolidated on 2026-12-04. Future AIs must append to the progress log rather than replacing historical entries or roadmap decisions.
+
