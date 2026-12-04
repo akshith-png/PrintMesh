@@ -74,6 +74,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `b353c2f` | `apps/web/src/app/globals.css`: polished `.choice-button` controls to smooth pill/oval shape (`border-radius: 999px`) with an indigo-to-cyan gradient and soft glow when selected (`aria-pressed="true"`), preserving layout and positions. `tsc --noEmit` passed. User should verify `/s/[merchantId]` button appearance on desktop and mobile; next roadmap item remains 5 (Owner operations polish). |
 
+| 2026-12-05 | Antigravity / `267d7c8` | `apps/web/src/app/admin/page.tsx`, `apps/web/src/app/admin/AdminStoreDirectory.tsx`, `apps/web/src/app/admin/stores/[storeId]/page.tsx`, `apps/web/src/app/admin/stores/[storeId]/StoreStatusForm.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 5 (Owner operations polish) with store search/filter/sort on `/admin`, archive-first deletion guidance and clearer image replacement UI on `/admin/stores/[storeId]`, and collapsible before/after JSON audit details. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify `/admin` search/filter/sort and `/admin/stores/[storeId]` audit details/guidance; next roadmap item is 6 (Pricing/payments). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
