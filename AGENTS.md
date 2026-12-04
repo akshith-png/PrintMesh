@@ -62,6 +62,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 | 2026-11-29 | Codex / pending | Added smooth automatic scroll to the preview after upload plus drag-and-drop file selection and guidance text. Focused ESLint and TypeScript passed with the existing `<img>` warning. User should verify upload auto-scroll and drag/drop; next upload-source work remains. |
 | 2026-11-29 | Codex / pending | Added a camera/photo upload source using the device capture picker alongside file selection and drag/drop. Focused ESLint and TypeScript passed with the existing `<img>` warning. User should verify the camera button on a phone; desktop may simply open its file chooser. |
 
+| 2026-12-05 | Antigravity / `ef8578f` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: added multi-file customer upload queue with file selection, camera/drag-drop append, preview switching, up/down reorder, remove, and sequential `/api/jobs` submission. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify queuing multiple files, switching preview, reordering, removing, and submitting; next roadmap item is 2 (Preview/page basics). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
