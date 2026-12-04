@@ -80,6 +80,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `ebae35f` | `supabase/migrations/013_merchant_pricing.sql`, `apps/web/src/lib/pricing.ts`, `apps/web/src/app/api/merchant/pricing/route.ts`, `apps/web/src/app/merchant/MerchantPricingForm.tsx`, `apps/web/src/app/merchant/page.tsx`, `apps/web/src/app/s/[merchantId]/page.tsx`: added editable per-merchant pricing (`bwPerPage`, `colorPerPage`, `a3Multiplier`, `taxPercent`) on `/merchant` and live store-specific pricing lookup on `/s/[merchantId]`, with safe fallback to env defaults until `013_merchant_pricing.sql` is applied in Supabase. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User must run `supabase/migrations/013_merchant_pricing.sql` in Supabase SQL Editor and verify editing rates on `/merchant` updates `/s/[merchantId]`; next roadmap item is 7 (Privacy/retention). |
 
+| 2026-12-05 | Antigravity / `7eb786e` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/api/jobs/[jobId]/cancel/route.ts`, `apps/web/src/app/api/jobs/[jobId]/route.ts`, `apps/web/src/app/track/[jobId]/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 7 (Privacy/retention) with a private/temporary storage upload notice on `/s/[merchantId]`, automatic `print-files` Storage object purge on customer cancellation, and live retention/access status on `/track/[jobId]`. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify the upload privacy notice, tracking retention status, and cancelling a queued job within 14s; next roadmap item is 8 (PWA/mobile kiosk). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
