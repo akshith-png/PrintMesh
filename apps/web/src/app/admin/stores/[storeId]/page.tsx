@@ -43,7 +43,7 @@ export default async function StorePage({
   }
   const { data: logs } = await admin
     .from("owner_audit_logs")
-    .select("action,reason,created_at")
+    .select("id,action,reason,before_state,after_state,created_at")
     .eq("target_id", store.id)
     .order("created_at", { ascending: false })
     .limit(20);
@@ -92,10 +92,16 @@ export default async function StorePage({
         ) : (
           <div className="resource-list">
             {logs.map((log, i) => (
-              <div className="resource-row" key={i}>
+              <div className="resource-row" key={log.id ?? i}>
                 <div>
                   <strong>{log.action}</strong>
                   <span>{log.reason ?? "No reason provided"}</span>
+                  {(log.before_state || log.after_state) && (
+                    <details className="audit-details">
+                      <summary>Audit details</summary>
+                      <pre>{JSON.stringify({ before: log.before_state, after: log.after_state }, null, 2)}</pre>
+                    </details>
+                  )}
                 </div>
                 <span>{new Date(log.created_at).toLocaleString()}</span>
               </div>
