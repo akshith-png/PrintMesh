@@ -76,6 +76,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `267d7c8` | `apps/web/src/app/admin/page.tsx`, `apps/web/src/app/admin/AdminStoreDirectory.tsx`, `apps/web/src/app/admin/stores/[storeId]/page.tsx`, `apps/web/src/app/admin/stores/[storeId]/StoreStatusForm.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 5 (Owner operations polish) with store search/filter/sort on `/admin`, archive-first deletion guidance and clearer image replacement UI on `/admin/stores/[storeId]`, and collapsible before/after JSON audit details. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify `/admin` search/filter/sort and `/admin/stores/[storeId]` audit details/guidance; next roadmap item is 6 (Pricing/payments). |
 
+| 2026-12-05 | Antigravity / `2e358e2` | `apps/web/src/lib/pricing.ts`, `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 6 (Pricing/payments) with configurable env-based pricing (`NEXT_PUBLIC_CURRENCY_SYMBOL`, `NEXT_PUBLIC_PRICE_BW_A4`, `NEXT_PUBLIC_PRICE_COLOR_A4`, `NEXT_PUBLIC_TAX_PERCENT`), live estimated total in the form, subtotal + GST tax breakdown in Order Review, and a Pay at counter placeholder (online payment disabled as coming soon). Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify pricing/tax math and Order Review display; next roadmap item is 7 (Privacy/retention). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
