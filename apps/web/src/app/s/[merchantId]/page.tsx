@@ -110,7 +110,10 @@ export default function MerchantPrintPage() {
   }, []);
 
   useEffect(() => {
-    if (activeItem?.previewUrl) previewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (activeItem?.previewUrl) {
+      previewRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      window.setTimeout(() => window.scrollBy({ top: 220, behavior: "smooth" }), 350);
+    }
   }, [activeItem?.id, activeItem?.previewUrl]);
 
   async function addFiles(selected: FileList | null) {
