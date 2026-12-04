@@ -367,8 +367,8 @@ export default function MerchantPrintPage() {
               </fieldset>
               <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
               <div className="privacy-notice" role="note">
-                <strong>Private &amp; temporary</strong>
-                <span>Sent only to this print shop and deleted automatically after printing or cancellation.</span>
+                <strong>File privacy</strong>
+                <span>Your files are private to this print shop, never shared, and automatically deleted after printing or cancellation.</span>
               </div>
               {queue.length > 0 && (
                 <div className="print-totals" role="status">
