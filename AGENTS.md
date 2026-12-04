@@ -64,6 +64,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `ef8578f` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: added multi-file customer upload queue with file selection, camera/drag-drop append, preview switching, up/down reorder, remove, and sequential `/api/jobs` submission. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify queuing multiple files, switching preview, reordering, removing, and submitting; next roadmap item is 2 (Preview/page basics). |
 
+| 2026-12-05 | Antigravity / `73f3f94` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 2 (Preview/page basics) with lightweight PDF page-count detection, Prev/Next page navigation, All/Custom page-range selection and validation, per-file print settings with "Apply to all files", and live file/page totals. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify PDF page detection/navigation, custom page ranges, per-file settings, and totals; next roadmap item is 3 (Order review). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
