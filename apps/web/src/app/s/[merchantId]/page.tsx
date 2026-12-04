@@ -90,6 +90,7 @@ export default function MerchantPrintPage() {
   const [message, setMessage] = useState("");
   const [messageError, setMessageError] = useState(false);
   const [errorReaction, setErrorReaction] = useState("");
+  const [reviewing, setReviewing] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -201,9 +202,16 @@ export default function MerchantPrintPage() {
     );
     if (invalidRangeItem) {
       setSelectedId(invalidRangeItem.id);
+      setReviewing(false);
       setMessageError(true);
       setErrorReaction(errorReactions[(errorReactions.indexOf(errorReaction) + 1) % errorReactions.length]);
       setMessage(`Enter valid pages (1-${invalidRangeItem.pageCount}) for ${invalidRangeItem.file.name}.`);
+      return;
+    }
+    if (!reviewing) {
+      setMessageError(false);
+      setMessage("");
+      setReviewing(true);
       return;
     }
     setBusy(true); setMessageError(false); setMessage("");
@@ -255,89 +263,118 @@ export default function MerchantPrintPage() {
         <h1>Send a document to print</h1>
         <p className="muted">Upload a PDF, photo, screenshot, or document image. Choose print settings and track it.</p>
         <form onSubmit={submit} className="form">
-          <label className="upload" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void addFiles(e.dataTransfer.files); }}>Document or image<input type="file" multiple accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} /><div className="upload-sources"><small>Choose files or drag them here.</small><button type="button" className="choice-button" onClick={() => cameraInputRef.current?.click()}>Use camera</button><input ref={cameraInputRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} /></div></label>
-          {queue.length > 0 && (
-            <div className="upload-queue" aria-label="Queued documents">
-              <p className="eyebrow">QUEUED FILES ({queue.length})</p>
-              <ul className="upload-queue-list">
+          {!reviewing ? (
+            <>
+              <label className="upload" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void addFiles(e.dataTransfer.files); }}>Document or image<input type="file" multiple accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} /><div className="upload-sources"><small>Choose files or drag them here.</small><button type="button" className="choice-button" onClick={() => cameraInputRef.current?.click()}>Use camera</button><input ref={cameraInputRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} /></div></label>
+              {queue.length > 0 && (
+                <div className="upload-queue" aria-label="Queued documents">
+                  <p className="eyebrow">QUEUED FILES ({queue.length})</p>
+                  <ul className="upload-queue-list">
+                    {queue.map((item, index) => {
+                      const selectedPages = countSelectedPages(item.pageCount, item.settings.pageMode, item.settings.pageRange) ?? item.pageCount;
+                      return (
+                        <li key={item.id} className={`upload-queue-item${item.id === activeItem?.id ? " is-active" : ""}`}>
+                          <button type="button" className="upload-queue-select" onClick={() => setSelectedId(item.id)}>
+                            <strong>{index + 1}. {item.file.name}</strong>
+                            <small>{selectedPages}/{item.pageCount}p · {item.settings.copies}× · {item.settings.colorMode === "BW" ? "B&W" : "Color"} · {formatFileSize(item.file.size)}</small>
+                          </button>
+                          <div className="upload-queue-actions">
+                            <button type="button" className="choice-button" aria-label={`Move ${item.file.name} up`} disabled={index === 0} onClick={() => moveFile(index, -1)}>↑</button>
+                            <button type="button" className="choice-button" aria-label={`Move ${item.file.name} down`} disabled={index === queue.length - 1} onClick={() => moveFile(index, 1)}>↓</button>
+                            <button type="button" className="choice-button" aria-label={`Remove ${item.file.name}`} onClick={() => removeFile(item.id)}>Remove</button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {activeItem && (
+                <div ref={previewRef} className="pdf-preview">
+                  <div className="preview-header">
+                    <p className="eyebrow">PREVIEW · {activeItem.file.name}</p>
+                    <div className="preview-pager">
+                      <button type="button" className="choice-button" disabled={activeItem.currentPage <= 1} onClick={() => stepPage(-1)}>Prev</button>
+                      <span>Page {activeItem.currentPage} of {activeItem.pageCount}</span>
+                      <button type="button" className="choice-button" disabled={activeItem.currentPage >= activeItem.pageCount} onClick={() => stepPage(1)}>Next</button>
+                    </div>
+                  </div>
+                  {activeItem.file.type === "application/pdf" ? (
+                    <div className="pdf-fallback" style={{ aspectRatio: activeSettings.orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}>
+                      <strong>PDF ready to print</strong>
+                      <span>{activeItem.file.name} (Page {activeItem.currentPage} of {activeItem.pageCount})</span>
+                      <small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small>
+                    </div>
+                  ) : (
+                    <img className="image-preview" alt="Document preview" src={activeItem.previewUrl} style={{ filter: activeSettings.colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: activeSettings.orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />
+                  )}
+                </div>
+              )}
+              <div className="settings-header">
+                <p className="eyebrow">{activeItem ? `SETTINGS FOR: ${activeItem.file.name}` : "PRINT SETTINGS"}</p>
+                {queue.length > 1 && <button type="button" className="choice-button" onClick={applySettingsToAll}>Apply to all files</button>}
+              </div>
+              <div className="grid">
+                <label>Copies<input type="number" min="1" max="100" value={activeSettings.copies} onChange={(e) => updateActiveSettings({ copies: Math.max(1, Number(e.target.value) || 1) })} /></label>
+                <fieldset><legend>Paper</legend><div className="choice-row">{[["A4","A4"],["A3","A3"],["LETTER","Letter"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.paperSize === value} onClick={() => updateActiveSettings({ paperSize: value })}>{activeSettings.paperSize === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
+                <fieldset><legend>Color</legend><div className="choice-row">{[["BW","Black & White"],["COLOR","Color"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.colorMode === value} onClick={() => updateActiveSettings({ colorMode: value })}>{activeSettings.colorMode === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
+                <fieldset><legend>Orientation</legend><div className="choice-row">{[["PORTRAIT","Portrait"],["LANDSCAPE","Landscape"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.orientation === value} onClick={() => updateActiveSettings({ orientation: value })}>{activeSettings.orientation === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
+              </div>
+              <fieldset>
+                <legend>Pages{activeItem ? ` (1–${activeItem.pageCount})` : ""}</legend>
+                <div className="choice-row">
+                  <button type="button" className="choice-button" aria-pressed={activeSettings.pageMode === "ALL"} onClick={() => updateActiveSettings({ pageMode: "ALL" })}>{activeSettings.pageMode === "ALL" ? "✓ " : ""}All pages</button>
+                  <button type="button" className="choice-button" aria-pressed={activeSettings.pageMode === "CUSTOM"} onClick={() => updateActiveSettings({ pageMode: "CUSTOM" })}>{activeSettings.pageMode === "CUSTOM" ? "✓ " : ""}Custom range</button>
+                </div>
+                {activeSettings.pageMode === "CUSTOM" && (
+                  <input
+                    type="text"
+                    className="page-range-input"
+                    placeholder={activeItem ? `e.g. 1-${activeItem.pageCount} or 1,3` : "e.g. 1-3, 5"}
+                    value={activeSettings.pageRange}
+                    onChange={(e) => updateActiveSettings({ pageRange: e.target.value })}
+                  />
+                )}
+              </fieldset>
+              <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
+              {queue.length > 0 && (
+                <div className="print-totals" role="status">
+                  <strong>Total: {queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} to print</strong>
+                  {activeItem && (
+                    <span>
+                      {activeItem.file.name}: {activeSelectedPages ?? "invalid"} {activeSelectedPages === 1 ? "page" : "pages"} × {activeSettings.copies} {activeSettings.copies === 1 ? "copy" : "copies"} ({activeSettings.paperSize}, {activeSettings.colorMode === "BW" ? "B&W" : "Color"}, {activeSettings.duplex ? "Double-sided" : "Single-sided"})
+                    </span>
+                  )}
+                </div>
+              )}
+              <button type="submit" disabled={busy || submitted}>{queue.length > 1 ? `Review ${queue.length} print jobs` : "Review order"}</button>
+            </>
+          ) : (
+            <div className="order-review" aria-label="Order review">
+              <p className="eyebrow">ORDER REVIEW</p>
+              <strong>{queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} to print</strong>
+              <ul className="order-review-list">
                 {queue.map((item, index) => {
                   const selectedPages = countSelectedPages(item.pageCount, item.settings.pageMode, item.settings.pageRange) ?? item.pageCount;
+                  const pageLabel = item.settings.pageMode === "ALL"
+                    ? `All ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}`
+                    : `Pages ${item.settings.pageRange} (${selectedPages} of ${item.pageCount})`;
                   return (
-                    <li key={item.id} className={`upload-queue-item${item.id === activeItem?.id ? " is-active" : ""}`}>
-                      <button type="button" className="upload-queue-select" onClick={() => setSelectedId(item.id)}>
-                        <strong>{index + 1}. {item.file.name}</strong>
-                        <small>{selectedPages}/{item.pageCount}p · {item.settings.copies}× · {item.settings.colorMode === "BW" ? "B&W" : "Color"} · {formatFileSize(item.file.size)}</small>
-                      </button>
-                      <div className="upload-queue-actions">
-                        <button type="button" className="choice-button" aria-label={`Move ${item.file.name} up`} disabled={index === 0} onClick={() => moveFile(index, -1)}>↑</button>
-                        <button type="button" className="choice-button" aria-label={`Move ${item.file.name} down`} disabled={index === queue.length - 1} onClick={() => moveFile(index, 1)}>↓</button>
-                        <button type="button" className="choice-button" aria-label={`Remove ${item.file.name}`} onClick={() => removeFile(item.id)}>Remove</button>
-                      </div>
+                    <li key={item.id} className="order-review-item">
+                      <strong>{index + 1}. {item.file.name}</strong>
+                      <span>
+                        {pageLabel} · {item.settings.copies} {item.settings.copies === 1 ? "copy" : "copies"} · {item.settings.paperSize} · {item.settings.colorMode === "BW" ? "Black & White" : "Color"} · {item.settings.orientation === "LANDSCAPE" ? "Landscape" : "Portrait"} · {item.settings.duplex ? "Double-sided" : "Single-sided"}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
-            </div>
-          )}
-          {activeItem && (
-            <div ref={previewRef} className="pdf-preview">
-              <div className="preview-header">
-                <p className="eyebrow">PREVIEW · {activeItem.file.name}</p>
-                <div className="preview-pager">
-                  <button type="button" className="choice-button" disabled={activeItem.currentPage <= 1} onClick={() => stepPage(-1)}>Prev</button>
-                  <span>Page {activeItem.currentPage} of {activeItem.pageCount}</span>
-                  <button type="button" className="choice-button" disabled={activeItem.currentPage >= activeItem.pageCount} onClick={() => stepPage(1)}>Next</button>
-                </div>
+              <div className="order-review-actions">
+                <button type="button" className="secondary-button" disabled={busy || submitted} onClick={() => setReviewing(false)}>Edit order</button>
+                <button type="submit" disabled={busy || submitted}>{busy ? (queue.length > 1 ? "Sending files to store..." : "Sending to store...") : submitted ? "Print job accepted" : queue.length > 1 ? `Confirm & submit ${queue.length} jobs` : "Confirm & submit"}</button>
               </div>
-              {activeItem.file.type === "application/pdf" ? (
-                <div className="pdf-fallback" style={{ aspectRatio: activeSettings.orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }}>
-                  <strong>PDF ready to print</strong>
-                  <span>{activeItem.file.name} (Page {activeItem.currentPage} of {activeItem.pageCount})</span>
-                  <small>PDF preview is not available in this browser, but the original file will be sent unchanged.</small>
-                </div>
-              ) : (
-                <img className="image-preview" alt="Document preview" src={activeItem.previewUrl} style={{ filter: activeSettings.colorMode === "BW" ? "grayscale(1)" : "none", aspectRatio: activeSettings.orientation === "LANDSCAPE" ? "1.414 / 1" : "1 / 1.414" }} />
-              )}
             </div>
           )}
-          <div className="settings-header">
-            <p className="eyebrow">{activeItem ? `SETTINGS FOR: ${activeItem.file.name}` : "PRINT SETTINGS"}</p>
-            {queue.length > 1 && <button type="button" className="choice-button" onClick={applySettingsToAll}>Apply to all files</button>}
-          </div>
-          <div className="grid">
-            <label>Copies<input type="number" min="1" max="100" value={activeSettings.copies} onChange={(e) => updateActiveSettings({ copies: Math.max(1, Number(e.target.value) || 1) })} /></label>
-            <fieldset><legend>Paper</legend><div className="choice-row">{[["A4","A4"],["A3","A3"],["LETTER","Letter"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.paperSize === value} onClick={() => updateActiveSettings({ paperSize: value })}>{activeSettings.paperSize === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
-            <fieldset><legend>Color</legend><div className="choice-row">{[["BW","Black & White"],["COLOR","Color"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.colorMode === value} onClick={() => updateActiveSettings({ colorMode: value })}>{activeSettings.colorMode === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
-            <fieldset><legend>Orientation</legend><div className="choice-row">{[["PORTRAIT","Portrait"],["LANDSCAPE","Landscape"]].map(([value,label]) => <button type="button" key={value} className="choice-button" aria-pressed={activeSettings.orientation === value} onClick={() => updateActiveSettings({ orientation: value })}>{activeSettings.orientation === value ? "✓ " : ""}{label}</button>)}</div></fieldset>
-          </div>
-          <fieldset>
-            <legend>Pages{activeItem ? ` (1–${activeItem.pageCount})` : ""}</legend>
-            <div className="choice-row">
-              <button type="button" className="choice-button" aria-pressed={activeSettings.pageMode === "ALL"} onClick={() => updateActiveSettings({ pageMode: "ALL" })}>{activeSettings.pageMode === "ALL" ? "✓ " : ""}All pages</button>
-              <button type="button" className="choice-button" aria-pressed={activeSettings.pageMode === "CUSTOM"} onClick={() => updateActiveSettings({ pageMode: "CUSTOM" })}>{activeSettings.pageMode === "CUSTOM" ? "✓ " : ""}Custom range</button>
-            </div>
-            {activeSettings.pageMode === "CUSTOM" && (
-              <input
-                type="text"
-                className="page-range-input"
-                placeholder={activeItem ? `e.g. 1-${activeItem.pageCount} or 1,3` : "e.g. 1-3, 5"}
-                value={activeSettings.pageRange}
-                onChange={(e) => updateActiveSettings({ pageRange: e.target.value })}
-              />
-            )}
-          </fieldset>
-          <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
-          {queue.length > 0 && (
-            <div className="print-totals" role="status">
-              <strong>Total: {queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} to print</strong>
-              {activeItem && (
-                <span>
-                  {activeItem.file.name}: {activeSelectedPages ?? "invalid"} {activeSelectedPages === 1 ? "page" : "pages"} × {activeSettings.copies} {activeSettings.copies === 1 ? "copy" : "copies"} ({activeSettings.paperSize}, {activeSettings.colorMode === "BW" ? "B&W" : "Color"}, {activeSettings.duplex ? "Double-sided" : "Single-sided"})
-                </span>
-              )}
-            </div>
-          )}
-          <button disabled={busy || submitted}>{busy ? (queue.length > 1 ? "Sending files to store..." : "Sending to store...") : submitted ? "Print job accepted" : queue.length > 1 ? `Submit ${queue.length} print jobs` : "Submit print job"}</button>
           {message && <p className={messageError ? "error" : "message"} role={messageError ? "alert" : undefined}>{messageError && <span className="error-reaction" aria-hidden="true">{errorReaction}</span>}{messageError ? `Error: ${message}` : message}</p>}
         </form>
         {submitted && <div className="print-confirm" role="status"><div className="printer-animation"><span className="paper-sheet" /></div><strong>Your document is on its way</strong><span>Opening live tracking…</span></div>}
