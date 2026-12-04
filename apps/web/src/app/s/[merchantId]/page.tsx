@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { calculateItemPrice, calculateOrderPricing, formatMoney, getPricingConfig, normalizePricingConfig, type PricingConfig } from "@/lib/pricing";
 
 const errorReactions = ["😒", "🤦‍♂️", "🤦‍♀️", "🤷‍♂️", "🫤"];
@@ -286,6 +287,7 @@ export default function MerchantPrintPage() {
     <main className="page-shell customer-print-shell">
       <nav className="portal-nav"><div><BackButton/></div><Link className="brand" href="/">PRINT<span>MESH</span></Link><div><Link href="/">Home</Link><Link href="/merchant/login">Merchant portal</Link></div></nav>
       <section className="card customer-print-card">
+        <InstallAppBanner />
         <p className="eyebrow">PRINTMESH</p>
         <h1>Send a document to print</h1>
         <p className="muted">Upload a PDF, photo, screenshot, or document image. Choose print settings and track it.</p>
@@ -365,8 +367,8 @@ export default function MerchantPrintPage() {
               </fieldset>
               <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
               <div className="privacy-notice" role="note">
-                <strong>Private &amp; temporary storage</strong>
-                <span>Files are stored privately for this store&apos;s print agent only—never publicly listed—and are purged on cancellation or cleaned up after printing.</span>
+                <strong>Private &amp; temporary</strong>
+                <span>Sent only to this print shop and deleted automatically after printing or cancellation.</span>
               </div>
               {queue.length > 0 && (
                 <div className="print-totals" role="status">

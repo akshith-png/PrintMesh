@@ -14,6 +14,6 @@ export async function POST(_request: Request, context: { params: Promise<{ jobId
   if (paths.length > 0) {
     await db.storage.from("print-files").remove(paths);
   }
-  await db.from("print_job_events").insert({ job_id: job.id, event_type: "CANCELLED", status: "CANCELLED", message: paths.length > 0 ? "Cancelled by customer; temporary file purged." : "Cancelled by customer." });
+  await db.from("print_job_events").insert({ job_id: job.id, event_type: "CANCELLED", status: "CANCELLED", message: paths.length > 0 ? "Cancelled by customer; file deleted." : "Cancelled by customer." });
   return NextResponse.json({ status: "CANCELLED", purged: paths.length > 0 });
 }

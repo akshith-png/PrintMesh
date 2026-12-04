@@ -47,10 +47,10 @@ export async function GET(_request: Request, context: { params: Promise<{ jobId:
 
   const retention =
     job.status === "CANCELLED"
-      ? { state: "PURGED", label: "Temporary file purged from storage", access: "Private store-only access" }
+      ? { state: "PURGED", label: "File deleted from server", access: "Private · Print shop only" }
       : job.status === "COMPLETED"
-        ? { state: "COMPLETED_CLEANUP", label: "Printed; scheduled for temporary-file cleanup", access: "Private store-only access" }
-        : { state: "ACTIVE", label: "Stored privately for printing; purged on cancel or after print", access: "Private store-only access" };
+        ? { state: "COMPLETED_CLEANUP", label: "Printed · Scheduled for automatic deletion", access: "Private · Print shop only" }
+        : { state: "ACTIVE", label: "Kept private for printing, then deleted automatically", access: "Private · Print shop only" };
 
   return NextResponse.json({ job: jobWithFiles, events: events ?? [], retention });
 }
