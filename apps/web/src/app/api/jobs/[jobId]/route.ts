@@ -45,5 +45,12 @@ export async function GET(_request: Request, context: { params: Promise<{ jobId:
     .eq("job_id", job.id)
     .order("created_at", { ascending: true });
 
-  return NextResponse.json({ job: jobWithFiles, events: events ?? [] });
+  const retention =
+    job.status === "CANCELLED"
+      ? { state: "PURGED", label: "Temporary file purged from storage", access: "Private store-only access" }
+      : job.status === "COMPLETED"
+        ? { state: "COMPLETED_CLEANUP", label: "Printed; scheduled for temporary-file cleanup", access: "Private store-only access" }
+        : { state: "ACTIVE", label: "Stored privately for printing; purged on cancel or after print", access: "Private store-only access" };
+
+  return NextResponse.json({ job: jobWithFiles, events: events ?? [], retention });
 }

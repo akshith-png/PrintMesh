@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 type JobData = {
   job: { id: string; status: string; copies: number; color_mode: string; duplex: boolean; paper_size: string; created_at: string; print_files?: { original_filename: string; size_bytes: number; mime_type: string }[] | { original_filename: string; size_bytes: number; mime_type: string }; };
   events: { id: string; status: string; message: string | null; created_at: string }[];
+  retention?: { state: string; label: string; access: string };
 };
 
 export default function TrackPage() {
@@ -60,6 +61,12 @@ export default function TrackPage() {
         {data.job.status === "CANCELLED" && <p className="message">Print job cancelled.</p>}
         <p><strong>{file?.original_filename ?? "PDF document"}</strong></p>
         <p className="muted">{data.job.copies} copy/copies · {data.job.color_mode} · {data.job.paper_size} · {data.job.duplex ? "Double-sided" : "Single-sided"}</p>
+        {data.retention && (
+          <div className="privacy-notice" role="note">
+            <strong>{data.retention.access}</strong>
+            <span>{data.retention.label}</span>
+          </div>
+        )}
         <h2>Timeline</h2>
         <ol className="timeline">{data.events.map((event) => <li key={event.id}><strong>{event.status}</strong><span>{event.message ?? ""}</span><small>{new Date(event.created_at).toLocaleString()}</small></li>)}</ol>
       </section>

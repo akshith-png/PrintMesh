@@ -364,6 +364,10 @@ export default function MerchantPrintPage() {
                 )}
               </fieldset>
               <label className="check"><input type="checkbox" checked={activeSettings.duplex} onChange={(e) => updateActiveSettings({ duplex: e.target.checked })} /> Double-sided</label>
+              <div className="privacy-notice" role="note">
+                <strong>Private &amp; temporary storage</strong>
+                <span>Files are stored privately for this store&apos;s print agent only—never publicly listed—and are purged on cancellation or cleaned up after printing.</span>
+              </div>
               {queue.length > 0 && (
                 <div className="print-totals" role="status">
                   <strong>Total: {queue.length} {queue.length === 1 ? "file" : "files"} · {totalPagesToPrint} {totalPagesToPrint === 1 ? "page" : "pages"} · Est. {formatMoney(pricing.total, pricing.currency)}</strong>
