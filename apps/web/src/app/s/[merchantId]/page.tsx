@@ -112,7 +112,7 @@ export default function MerchantPrintPage() {
   useEffect(() => {
     if (activeItem?.previewUrl) {
       previewRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-      window.setTimeout(() => window.scrollBy({ top: 220, behavior: "smooth" }), 350);
+      window.setTimeout(() => window.scrollBy({ top: 680, behavior: "smooth" }), 350);
     }
   }, [activeItem?.id, activeItem?.previewUrl]);
 
