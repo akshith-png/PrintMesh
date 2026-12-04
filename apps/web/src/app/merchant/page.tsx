@@ -8,13 +8,21 @@ import { headers } from "next/headers";
 import { MerchantAvailabilityForm } from "./MerchantAvailabilityForm";
 import { MerchantLogoutButton } from "./MerchantLogoutButton";
 
+type PrintFileMeta = {
+  original_filename?: string | null;
+  size_bytes?: number | null;
+};
+
 type Job = {
   id: string;
+  public_id?: string | null;
   status: string;
   created_at: string;
   copies: number;
   color_mode: string;
   duplex: boolean;
+  paper_size?: string | null;
+  print_files?: PrintFileMeta | PrintFileMeta[] | null;
 };
 
 type Printer = {
@@ -31,6 +39,13 @@ type Agent = {
   status?: string | null;
   selected_windows_printer_name?: string | null;
 };
+
+function formatFileSize(bytes?: number | null) {
+  if (!bytes || bytes <= 0) return null;
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1048576) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1048576).toFixed(1)} MB`;
+}
 
 export default async function MerchantDashboardPage() {
   const supabase = await createSupabaseServerClient();
@@ -68,7 +83,7 @@ export default async function MerchantDashboardPage() {
       supabase.from("merchants").select("*").eq("id", membership.merchant_id).maybeSingle(),
       supabase
         .from("print_jobs")
-        .select("id,status,created_at,copies,color_mode,duplex")
+        .select("id,public_id,status,created_at,copies,color_mode,duplex,paper_size,print_files(original_filename,size_bytes)")
         .eq("merchant_id", membership.merchant_id)
         .order("created_at", { ascending: false })
         .limit(50),
@@ -93,6 +108,9 @@ export default async function MerchantDashboardPage() {
 
   const printing = jobRows.filter((job) => job.status === "PRINTING").length;
   const completed = jobRows.filter((job) => job.status === "COMPLETED").length;
+  const onlineAgents = agentRows.filter((agent) => agent.status?.toUpperCase() === "ONLINE").length;
+  const availablePrinters = printerRows.filter((printer) => Boolean(printer.is_available)).length;
+
   const requestHeaders = await headers();
   const requestOrigin = `${requestHeaders.get("x-forwarded-proto") ?? "https"}://${requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000"}`;
   const appOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_BASE_URL ?? requestOrigin;
@@ -112,6 +130,27 @@ export default async function MerchantDashboardPage() {
 
         <MerchantLogoutButton />
       </header>
+
+      <section className="health-banner" aria-label="Printer and agent health">
+        <div>
+          <p className="eyebrow">STATION HEALTH</p>
+          <strong>
+            {onlineAgents > 0 && availablePrinters > 0
+              ? "Ready to receive and print jobs"
+              : onlineAgents === 0
+                ? "No Windows agent online"
+                : "No printer marked available"}
+          </strong>
+        </div>
+        <div className="health-pills">
+          <span className={onlineAgents > 0 ? "online-dot" : "offline-dot"}>
+            {onlineAgents}/{agentRows.length} Agents online
+          </span>
+          <span className={availablePrinters > 0 ? "online-dot" : "offline-dot"}>
+            {availablePrinters}/{printerRows.length} Printers ready
+          </span>
+        </div>
+      </section>
 
       <section className="stats-grid">
         <div className="stat-card">
@@ -145,42 +184,42 @@ export default async function MerchantDashboardPage() {
           <div className="section-heading">
             <div>
               <p className="eyebrow">JOBS</p>
-              <h2>Recent print jobs</h2>
+              <h2>Recent print jobs ({jobRows.length})</h2>
             </div>
           </div>
 
           {jobRows.length === 0 ? (
             <p className="muted">No print jobs yet.</p>
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Job</th>
-                    <th>Status</th>
-                    <th>Copies</th>
-                    <th>Mode</th>
-                    <th>Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {jobRows.map((job) => (
-                    <tr key={job.id}>
-                      <td>
-                        <code>{job.id.slice(0, 8)}</code>
-                      </td>
-                      <td>
-                        <span className={`status status-${job.status.toLowerCase()}`}>
-                          {job.status}
-                        </span>
-                      </td>
-                      <td>{job.copies}</td>
-                      <td>{job.color_mode}{job.duplex ? " / Duplex" : " / Single"}</td>
-                      <td>{new Date(job.created_at).toLocaleString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="merchant-job-list">
+              {jobRows.map((job) => {
+                const fileMeta = Array.isArray(job.print_files) ? job.print_files[0] : job.print_files;
+                const fileSize = formatFileSize(fileMeta?.size_bytes);
+                return (
+                  <article className="merchant-job-card" key={job.id}>
+                    <div className="merchant-job-top">
+                      <div className="merchant-job-title">
+                        <strong>{fileMeta?.original_filename ?? `Job ${job.id.slice(0, 8)}`}</strong>
+                        <small>ID: <code>{job.public_id ?? job.id.slice(0, 8)}</code></small>
+                      </div>
+                      <span className={`status status-${job.status.toLowerCase()}`}>
+                        {job.status}
+                      </span>
+                    </div>
+                    <div className="merchant-job-meta">
+                      <span className="merchant-job-pill">{job.copies} {job.copies === 1 ? "copy" : "copies"}</span>
+                      {job.paper_size && <span className="merchant-job-pill">{job.paper_size}</span>}
+                      <span className="merchant-job-pill">{job.color_mode === "BW" ? "Black & White" : job.color_mode}</span>
+                      <span className="merchant-job-pill">{job.duplex ? "Double-sided" : "Single-sided"}</span>
+                      {fileSize && <span className="merchant-job-pill">{fileSize}</span>}
+                    </div>
+                    <div className="merchant-job-foot">
+                      <span>{new Date(job.created_at).toLocaleString()}</span>
+                      {job.public_id && <Link href={`/track/${job.public_id}`}>View tracking →</Link>}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
@@ -220,7 +259,7 @@ export default async function MerchantDashboardPage() {
           ) : (
             <div className="resource-list">
               {agentRows.map((agent) => {
-                const online = agent.status?.toUpperCase() === 'ONLINE';
+                const online = agent.status?.toUpperCase() === "ONLINE";
 
                 return (
                   <div className="resource-row" key={agent.id}>
@@ -246,5 +285,3 @@ export default async function MerchantDashboardPage() {
     </main>
   );
 }
-
-
