@@ -70,6 +70,8 @@ This file is the shared handoff for every AI working on PrintMesh. Read it befor
 
 | 2026-12-05 | Antigravity / `4ae72cb` | `apps/web/src/app/s/[merchantId]/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 3 (Order review) with a pre-submission review step summarizing queued files, selected pages, copies, paper size, color mode, orientation, duplex, and total pages, plus Edit order and Confirm & submit actions. Focused ESLint (0 errors, existing `<img>` warning) and `tsc --noEmit` passed. User should verify Review order -> Edit order -> Confirm & submit; next roadmap item is 4 (Merchant queue polish). |
 
+| 2026-12-05 | Antigravity / `230f899` | `apps/web/src/app/merchant/page.tsx`, `apps/web/src/app/globals.css`: implemented roadmap item 4 (Merchant queue polish) by replacing the jobs table with responsive job cards showing filename, public ID, paper size, copies, color/duplex mode, file size, and tracking link, plus a Station Health banner summarizing online agents and available printers. Focused ESLint (0 errors, 0 warnings) and `tsc --noEmit` passed. User should verify `/merchant` on desktop and mobile; next roadmap item is 5 (Owner operations polish). |
+
 ## Required handoff entry format
 
 Append a row to the progress log:
